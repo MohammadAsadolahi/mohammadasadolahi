@@ -31,7 +31,7 @@
 
 ## &nbsp;About
 
-I&rsquo;m a **Senior Data Scientist - AI Researcher&amp; Senior Full-Stack Software Engineer** working across the entire lifecycle of intelligent systems &mdash; from research and experimentation to distributed data pipelines, cloud-native deployment, MLOps, and long-term operation of production LLM platforms.
+I&rsquo;m a **Senior AI Researcher - Data Scientist&amp; Senior Full-Stack Software Engineer** working across the entire lifecycle of intelligent systems &mdash; from research and experimentation to distributed data pipelines, cloud-native deployment, MLOps, and long-term operation of production LLM platforms.
 
 My work spans **multi-agent orchestration, hybrid retrieval, MCP-based tool ecosystems, and large-scale data engineering**, backed by the discipline that makes ML safe to ship: **experiment tracking, model versioning, CI/CD for ML, containerized &amp; orchestrated serving, monitoring &amp; drift detection, and evaluation pipelines**. I treat models as software: tested, observable, reproducible, and deployed on infrastructure that scales.
 

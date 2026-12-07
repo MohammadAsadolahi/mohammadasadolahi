@@ -1,0 +1,119 @@
+name: Update Google Scholar citations
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/google-scholar-citations.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-scholar-citations
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+
+      - name: Fetch and validate all-time citations
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import urllib.request
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          USER = "0kVRbmMAAAAJ"
+          PATH = Path("badges/google-scholar-citations.json")
+
+          def fetch(url):
+              request = urllib.request.Request(
+                  url, headers={"User-Agent": "Mozilla/5.0 (compatible; CitationBadge/1.0)"}
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return response.read().decode("utf-8")
+
+          class ScholarMetrics(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_table = False
+                  self.in_cell = False
+                  self.cells = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "table" and attrs.get("id") == "gsc_rsb_st":
+                      self.in_table = True
+                  if self.in_table and tag == "td" and "gsc_rsb_std" in attrs.get("class", "").split():
+                      self.in_cell = True
+                      self.cells.append("")
+
+              def handle_data(self, data):
+                  if self.in_cell:
+                      self.cells[-1] += data
+
+              def handle_endtag(self, tag):
+                  if tag == "td":
+                      self.in_cell = False
+                  if tag == "table":
+                      self.in_table = False
+
+          def valid_count(value):
+              value = str(value).strip().replace(",", "")
+              if not re.fullmatch(r"[0-9]+", value):
+                  raise ValueError("No valid citation count")
+              return str(int(value))
+
+          try:
+              parser = ScholarMetrics()
+              parser.feed(fetch(f"https://scholar.google.com/citations?user={USER}&hl=en"))
+              if len(parser.cells) != 6:
+                  raise ValueError("Unexpected Google Scholar metrics table")
+              count = valid_count(parser.cells[0])
+              print("Retrieved all-time citations from Google Scholar.")
+          except Exception as error:
+              print(f"Google Scholar lookup failed ({type(error).__name__}); trying documented badge API.")
+              try:
+                  response = json.loads(fetch(f"https://google-scholar-badge.vercel.app/citations?user={USER}"))
+                  if response.get("isError") or response.get("schemaVersion") != 1:
+                      raise ValueError("Invalid badge API response")
+                  count = valid_count(response["message"])
+                  print("Retrieved citations from Google Scholar badge API.")
+              except Exception as fallback_error:
+                  raise SystemExit(f"Both citation sources unavailable ({type(fallback_error).__name__}); preserving existing badge.")
+
+          badge = {
+              "schemaVersion": 1,
+              "label": "Google Scholar Citations",
+              "message": count,
+              "color": "58a6ff",
+          }
+          PATH.parent.mkdir(parents=True, exist_ok=True)
+          PATH.write_text(json.dumps(badge, indent=2) + "\n", encoding="utf-8")
+          print(f"All-time citations: {count}")
+          PY
+
+      - name: Commit only when citation count changes
+        shell: bash
+        run: |
+          git add badges/google-scholar-citations.json
+          if git diff --cached --quiet; then
+            echo "Citation count unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Google Scholar citation count"
+          git push origin HEAD:main

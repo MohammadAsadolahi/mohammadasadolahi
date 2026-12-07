@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/google-scholar-citations.yml'
+      - 'badges/render-counters.py'
 
 permissions:
   contents: write
@@ -26,6 +27,8 @@ jobs:
           ref: main
 
       - name: Fetch and validate all-time citations
+        id: scholar_fetch
+        continue-on-error: true
         shell: bash
         run: |
           python3 - <<'PY'
@@ -105,15 +108,31 @@ jobs:
           print(f"All-time citations: {count}")
           PY
 
-      - name: Commit only when citation count changes
+      - name: Render citation counter from last valid count
+        run: python3 badges/render-counters.py scholar
+
+      - name: Fetch and render total public GitHub stars
+        id: stars_fetch
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 badges/render-counters.py stars
+
+      - name: Commit only when counters change
         shell: bash
         run: |
-          git add badges/google-scholar-citations.json
+          git add badges/google-scholar-citations.json badges/google-scholar-citations.svg badges/github-stars.svg
           if git diff --cached --quiet; then
-            echo "Citation count unchanged."
+            echo "Counters unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update Google Scholar citation count"
+          git commit -m "Refresh profile counters"
           git push origin HEAD:main
+
+      - name: Report unsuccessful retrievals
+        if: steps.scholar_fetch.outcome == 'failure' || steps.stars_fetch.outcome == 'failure'
+        run: |
+          echo "::error::One or more counters could not refresh; last valid values were retained."
+          exit 1

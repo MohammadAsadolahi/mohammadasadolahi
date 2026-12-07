@@ -18,6 +18,9 @@
 <a href="https://github.com/MohammadAsadolahi?tab=repositories&sort=stargazers">
 <img alt="GitHub stars" src="https://img.shields.io/github/stars/MohammadAsadolahi?style=for-the-badge&logo=github&logoColor=white&labelColor=0d1117&color=58a6ff&affiliations=OWNER"/>
 </a>
+<a href="https://scholar.google.com/citations?user=0kVRbmMAAAAJ&amp;hl=en">
+<img alt="Google Scholar Citations" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMohammadAsadolahi%2Fmohammadasadolahi%2Fmain%2Fbadges%2Fgoogle-scholar-citations.json&amp;style=for-the-badge&amp;logo=googlescholar&amp;logoColor=white&amp;labelColor=0d1117&amp;color=58a6ff"/>
+</a>
 <img alt="Profile views" src="https://komarev.com/ghpvc/?username=MohammadAsadolahi&style=for-the-badge&color=58a6ff&labelColor=0d1117"/>
 </p>
 

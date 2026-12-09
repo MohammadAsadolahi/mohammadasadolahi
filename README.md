@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-<i>Building production AI systems &mdash; and teaching the next generation how to build them.</i>
+<i>Building production AI systems from cutting-edge research &mdash; and teaching the next generation how to build them.</i>
 </p>
 
 <!-- ═══════════════════════════════════════════════════════════════════ -->

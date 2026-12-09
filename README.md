@@ -40,7 +40,7 @@ My work spans **multi-agent orchestration, hybrid retrieval, MCP-based tool ecos
 
 Beyond engineering, I&rsquo;m in love with **teaching**. I&rsquo;ve taught at universities as an instructor, supervised students through their theses, and design active learning materials that turn complex AI and software engineering concepts into things students can actually build.
 
-M.Sc. in Computer Science (AI), **first-ranked in cohort**. Published in *IEEE Access* and *Neural Computing &amp; Applications*, with a Springer book chapter on LLMs in healthcare. Open to collaborations and senior IC roles.
+M.Sc. in Computer Science (AI), **first-ranked in cohort**. Published in *IEEE Access* and *Neural Computing &amp; Applications*, with a first-author paper accepted in the *International Journal of Data Science and Analytics* (Springer Nature) and a Springer book chapter on LLMs in healthcare. Open to collaborations and senior IC roles.
 
 ```text
 Research → Prototyping → Productionization → MLOps → Monitoring → Teaching what I learned
